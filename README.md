@@ -117,3 +117,116 @@ flowchart TB
 
 ---
 
+## 📁 Project Structure
+
+```text
+agent-stack-48-hackathon/
+├── .streamlit/
+│   └── config.toml                 # Custom light/dark typography & color theme
+├── app/
+│   ├── agents/                     # LangGraph curriculum & resource research agents
+│   ├── api/                        # FastAPI routers (outline, resources, study-plan, learn)
+│   ├── core/                       # Environment & ranking configuration
+│   ├── database/                   # SQLAlchemy models & Turso/SQLite connection
+│   ├── frontend/
+│   │   ├── app_pages/              # 4 Streamlit pages (overview, chapter, schedule, tutor)
+│   │   ├── backend_client.py       # Auto-starts FastAPI & syncs Streamlit secrets
+│   │   └── streamlit_app.py        # Main Streamlit entry point
+│   ├── prompts/                    # Structured prompts for extraction & evaluation
+│   ├── schemas/                    # Pydantic request/response schemas
+│   ├── services/                   # Vision, LLM, verification, ranking, planner, tutor
+│   └── main.py                     # FastAPI application entrypoint
+├── .env.example                    # Environment variable template
+├── .gitignore                      # Git ignore rules
+├── requirements.txt                # Python dependencies
+├── run.py                          # Standalone Uvicorn runner
+└── README.md
+```
+
+---
+
+## 🚀 Run Locally
+
+### Prerequisites
+
+- **Python 3.11+** and `pip`
+- A **Google Gemini API key** (`GEMINI_API_KEY`)
+- A **Tavily API key** (`TAVILY_API_KEY`)
+
+### 1. Create & activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 3. Configure environment variables
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Fill in your keys in `.env`:
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `GEMINI_API_KEY` | ✅ | — | Google Gemini key for vision, prerequisite ordering, evaluation, and tutoring |
+| `TAVILY_API_KEY` | ✅ | — | Tavily key for searching trusted biology resources |
+| `DATABASE_URL` | ❌ | `sqlite:///./biopath.db` | Local SQLite path or Turso `libsql://...` URL |
+| `TURSO_AUTH_TOKEN` | ❌ | — | Auth token required when using Turso cloud database |
+| `GEMINI_MODEL` | ❌ | `gemini-3.5-flash-lite` | Primary Gemini model |
+| `GEMINI_FALLBACK_MODEL` | ❌ | `gemini-3.6-flash` | Fallback Gemini model |
+
+### 4. Start BioPath
+
+```bash
+python -m streamlit run app/frontend/streamlit_app.py
+```
+
+Open **http://localhost:8501** in your browser. BioPath automatically starts the FastAPI backend on port `8000` if it is not already running.
+
+<details>
+<summary>Optional: Run the FastAPI backend separately</summary>
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+</details>
+
+---
+
+## ☁️ Free Deployment (Streamlit Community Cloud + Turso)
+
+BioPath is ready to deploy for free on **Streamlit Community Cloud** with **Turso** for cloud persistence:
+
+1. Push this repository to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io/) and create a new app pointing to `app/frontend/streamlit_app.py`.
+3. Open **App Settings → Secrets** and add:
+
+```toml
+DATABASE_URL = "libsql://your-db-name.turso.io"
+TURSO_AUTH_TOKEN = "your-turso-token"
+GEMINI_API_KEY = "your-gemini-key"
+TAVILY_API_KEY = "your-tavily-key"
+```
+
+4. Deploy — Streamlit will launch the UI and automatically start the embedded FastAPI server.
