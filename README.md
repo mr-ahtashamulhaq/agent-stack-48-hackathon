@@ -144,6 +144,14 @@ agent-stack-48-hackathon/
 ```
 
 ---
+## 🌐 Try BioPath
+
+Want to explore BioPath yourself?
+
+Visit the live application and upload a biology textbook chapter outline to experience how it organizes topics and supports your learning journey.
+
+**[Launch BioPath AI](https://biopath-agent-stack-48.streamlit.app/)**
+
 
 ## 🚀 Run Locally
 
